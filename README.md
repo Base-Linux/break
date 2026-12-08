@@ -15,7 +15,7 @@ Absolute Studios bünyesindeki **baseOS** projesi için geliştirilen özel bir 
 Depoyu klonladıktan sonra `makepkg` kullanarak doğrudan derleyip kurabilirsiniz:
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Base-Linux/break
 cd break
 makepkg -si
 ```
