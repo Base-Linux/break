@@ -69,7 +69,7 @@ conf.set_quoted('SCRIPTLET_SHELL', get_option('scriptlet-shell'))
 conf.set_quoted('LDCONFIG', LDCONFIG)
 conf.set_quoted('LIB_VERSION', libalpm_version)
 conf.set_quoted('SYSHOOKDIR', join_paths(DATAROOTDIR, 'libalpm/hooks/'))
-conf.set_quoted('CONFFILE', join_paths(SYSCONFDIR, 'pacman.conf'))
+conf.set_quoted('CONFFILE', join_paths(SYSCONFDIR, 'break.conf'))
 conf.set_quoted('DBPATH', join_paths(LOCALSTATEDIR, 'lib/pacman/'))
 conf.set_quoted('GPGDIR', join_paths(SYSCONFDIR, 'pacman.d/gnupg/'))
 conf.set_quoted('LOGFILE', join_paths(LOCALSTATEDIR, 'log/pacman.log'))
@@ -126,6 +126,8 @@ libseccomp = dependency('libseccomp',
                         static : get_option('buildstatic'),
                         required : false)
 conf.set('HAVE_LIBSECCOMP', libseccomp.found())
+
+libm = cc.find_library('m', required : false)
 foreach header : [
     'linux/landlock.h',
     'mntent.h',
@@ -366,20 +368,30 @@ pkgconfig.generate(
 )
 
 pacman_bin = executable(
-  'pacman',
+  'break',
   pacman_sources,
   include_directories : includes,
   link_with : [libalpm, libcommon],
-  dependencies : [libarchive],
+  dependencies : [libarchive, libm],
   install : true,
 )
+
+# Build a pacman symlink in the build directory so the upstream test suite,
+# which invokes "pacman" from the build root, keeps working. The installed
+# pacman command is the compatibility wrapper from scripts/pacman.sh.in.
+custom_target(
+  'pacman-build-symlink',
+  command : ['ln', '-sf', 'break', '@OUTPUT@'],
+  output : 'pacman',
+  depends : pacman_bin,
+  build_by_default : true)
 
 executable(
   'pacman-conf',
   pacman_conf_sources,
   include_directories : includes,
   link_with : [libalpm, libcommon],
-  dependencies : [libarchive],
+  dependencies : [libarchive, libm],
   install : true,
 )
 
@@ -436,8 +448,8 @@ configure_file(
 install_emptydir(join_paths(SYSCONFDIR, 'makepkg.d/'))
 
 configure_file(
-  input : 'etc/pacman.conf.in',
-  output : 'pacman.conf',
+  input : 'etc/break.conf.in',
+  output : 'break.conf',
   configuration : substs,
   install_dir : SYSCONFDIR)
 
@@ -470,7 +482,7 @@ subdir('test/util')
 summary({
   'prefix': PREFIX,
   'sysconfdir': SYSCONFDIR,
-  '    conf file': join_paths(SYSCONFDIR, 'pacman.conf'),
+  '    conf file': join_paths(SYSCONFDIR, 'break.conf'),
   'localstatedir': LOCALSTATEDIR,
   '    database dir': join_paths(LOCALSTATEDIR, 'lib/pacman/'),
   '    cache dir': join_paths(LOCALSTATEDIR, 'cache/pacman/pkg/'),

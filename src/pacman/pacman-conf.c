@@ -38,7 +38,7 @@ static void cleanup(void)
 static void usage(int ret)
 {
 	FILE *stream = (ret ? stderr : stdout);
-	fputs(_("pacman-conf - query pacman's configuration file\n"), stream);
+	fputs(_("pacman-conf - query break's configuration file\n"), stream);
 	fputs(_("usage:  pacman-conf [options] [<directive>...]\n"), stream);
 	fputs(_("        pacman-conf (--repo-list|--help|--version)\n"), stream);
 	fputs(_("options:\n"), stream);

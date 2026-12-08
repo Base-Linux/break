@@ -1,12 +1,15 @@
 wrapped_scripts = [
-  'makepkg.sh.in',
-  'pacman-db-upgrade.sh.in',
-  'pacman-key.sh.in',
-  'repo-add.sh.in'
+  { 'input' : 'makepkg.sh.in',           'output' : 'breakc' },
+  { 'input' : 'pacman-db-upgrade.sh.in', 'output' : 'pacman-db-upgrade' },
+  { 'input' : 'pacman-key.sh.in',        'output' : 'pacman-key' },
+  { 'input' : 'repo-add.sh.in',          'output' : 'repo-add' },
 ]
 
 scripts = [
   'makepkg-template.pl.in',
+  # pacman -> break compatibility wrapper. This is installed as /usr/bin/pacman
+  # so existing programs and scripts that call pacman transparently use break.
+  'pacman.sh.in',
 ]
 
 SCRIPT_EDITOR = find_program(configure_file(
@@ -28,11 +31,12 @@ endforeach
 
 script_wrappers = []
 foreach script : wrapped_scripts
-  script_shortname = script.split('.')[0]
+  script_input = script['input']
+  script_shortname = script['output']
 
   internal_script = custom_target(
-    script,
-    input : script,
+    script_shortname,
+    input : script_input,
     command : [ SCRIPT_EDITOR, '@INPUT@', '@OUTPUT@', '0755'],
     output : script_shortname,
     install : true,
@@ -72,13 +76,13 @@ custom_target(
   'bash_completion',
   command : [ SCRIPT_EDITOR, '@INPUT@', '@OUTPUT@' ],
   input : 'completion/bash_completion.in',
-  output : 'pacman',
+  output : 'pacman-completion',
   install : true,
   install_dir : BASHCOMPDIR)
 
-foreach symlink : ['pacman-key', 'makepkg']
+foreach symlink : ['pacman', 'break', 'breakc', 'pacman-key', 'makepkg']
   meson.add_install_script(MESON_MAKE_SYMLINK,
-                           'pacman',
+                           'pacman-completion',
                            join_paths(BASHCOMPDIR, symlink))
 endforeach
 
@@ -90,3 +94,9 @@ custom_target(
   output : '_pacman',
   install : true,
   install_dir : zsh_completion_dir)
+
+foreach symlink : ['_break', '_breakc']
+  meson.add_install_script(MESON_MAKE_SYMLINK,
+                           '_pacman',
+                           join_paths(zsh_completion_dir, symlink))
+endforeach

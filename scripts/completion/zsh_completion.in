@@ -1,4 +1,4 @@
-#compdef pacman pacman.static=pacman pacman-conf pacman-key makepkg
+#compdef pacman break pacman.static=pacman pacman-conf pacman-key makepkg breakc
 
 # copy this file to /usr/share/zsh/site-functions/_pacman
 
@@ -621,7 +621,7 @@ _pacman_key_longopts=(
 )
 
 _pacman_key_options=(
-	'--config[Use an alternate config file (instead of @sysconfdir@/pacman.conf)]: :_files'
+	'--config[Use an alternate config file (instead of @sysconfdir@/break.conf)]: :_files'
 	'--gpgdir[Set an alternate directory for GnuPG (instead of @sysconfdir@/pacman.d/gnupg)]: :_files -/'
 	'--keyserver[Specify a keyserver to use if necessary]'
 )

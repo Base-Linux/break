@@ -107,7 +107,7 @@ while true; do
 	shift
 done
 
-conffile=${conffile:-@sysconfdir@/pacman.conf}
+conffile=${conffile:-@sysconfdir@/break.conf}
 [[ -z $pacroot ]] && pacroot=$(pacman-conf --config="$conffile" rootdir)
 [[ -z $dbroot ]] && dbroot=$(pacman-conf --config="$conffile" --rootdir="$pacroot" dbpath)
 

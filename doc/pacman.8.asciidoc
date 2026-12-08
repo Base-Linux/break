@@ -135,7 +135,7 @@ Options
 	not be used as a way to install software into `/usr/local` instead of
 	`/usr`.
 	*NOTE*: If database path or log file are not specified on either the
-	command line or in linkman:pacman.conf[5], their default location will
+	command line or in linkman:break.conf[5], their default location will
 	be inside this root path.
 	*NOTE*: This option is not suitable for performing operations on a mounted
 	guest system. See '\--sysroot' instead.
@@ -151,7 +151,7 @@ Options
 	+{localstatedir}/cache/pacman/pkg+). Multiple cache directories can be
 	specified, and they are tried in the order they are passed to pacman.
 	*NOTE*: This is an absolute path, and the root path is not automatically
-	prepended. If DownloadUser is set in linkman:pacman.conf[5], then the
+	prepended. If DownloadUser is set in linkman:break.conf[5], then the
 	specified user must have permission to access the cache directory.
 
 *\--color* <when>::
@@ -421,13 +421,13 @@ Sync Options (apply to '-S')[[SO]]
 	downloads packages, it saves them in a cache directory. In addition,
 	databases are saved for every sync DB you download from and are not
 	deleted even if they are removed from the configuration file
-	linkman:pacman.conf[5]. Use one '\--clean' switch to only remove
+	linkman:break.conf[5]. Use one '\--clean' switch to only remove
 	packages that are no longer installed; use two to remove all files
 	from the cache. In both cases, you will have a yes or no option to
 	remove packages and/or unused downloaded databases.
 +
 If you use a network shared cache, see the 'CleanMethod' option in
-linkman:pacman.conf[5].
+linkman:break.conf[5].
 
 *-g, \--groups*::
 	Display all the members for each package group specified. If no group
@@ -473,7 +473,7 @@ system upgrade and install/upgrade the "foo" package in the same operation.
 
 *-y, \--refresh*::
 	Download a fresh copy of the master package databases '(repo.db)' from the
-	server(s) defined in linkman:pacman.conf[5]. This should typically be used
+	server(s) defined in linkman:break.conf[5]. This should typically be used
 	each time you use '\--sysupgrade' or '-u'. Passing two '\--refresh' or '-y'
 	flags will force a refresh of all package databases, even if they appear to
 	be up-to-date.
@@ -583,13 +583,13 @@ pacman -Syu gpm::
 
 Configuration
 -------------
-See linkman:pacman.conf[5] for more details on configuring pacman using the
-'pacman.conf' file.
+See linkman:break.conf[5] for more details on configuring break using the
+'break.conf' file.
 
 
 See Also
 --------
 linkman:alpm-hooks[5], linkman:libalpm[3], linkman:makepkg[8],
-linkman:pacman.conf[5]
+linkman:break.conf[5]
 
 include::footer.asciidoc[]

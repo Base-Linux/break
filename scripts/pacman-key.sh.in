@@ -81,7 +81,7 @@ usage() {
 	echo
 	printf -- "$(gettext "Options:")\n"
 	printf -- "$(gettext "  --config <file>           Use an alternate config file (instead of\n\
-                            '%s')")\n" "@sysconfdir@/pacman.conf"
+                            '%s')")\n" "@sysconfdir@/break.conf"
 	printf -- "$(gettext "  --gpgdir <dir>            Set an alternate directory for GnuPG (instead\n\
                             of '%s')")\n" "@sysconfdir@/pacman.d/gnupg"
 	printf -- "$(gettext "  --populate-from <dir>     Set an alternate directory for --populate (instead\n\
@@ -696,9 +696,9 @@ if (( (ADD || DELETE || EDITKEY || IMPORT || IMPORT_TRUSTDB || INIT || LSIGNKEY 
 	exit 1
 fi
 
-CONFIG=${CONFIG:-@sysconfdir@/pacman.conf}
+CONFIG=${CONFIG:-@sysconfdir@/break.conf}
 if [[ ! -r "${CONFIG}" ]]; then
-	error "$(gettext "%s configuration file '%s' not found.")" "pacman" "$CONFIG"
+	error "$(gettext "%s configuration file '%s' not found.")" "break" "$CONFIG"
 	exit 1
 fi
 

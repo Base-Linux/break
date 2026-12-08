@@ -1,21 +1,21 @@
-pacman.conf(5)
+break.conf(5)
 ==============
 
 Name
 ----
-pacman.conf - pacman package manager configuration file
+break.conf - break package manager configuration file
 
 
 Synopsis
 --------
-{sysconfdir}/pacman.conf
+{sysconfdir}/break.conf
 
 
 Description
 -----------
-Pacman, using linkman:libalpm[3], will attempt to read pacman.conf each time it
+Break, using linkman:libalpm[3], will attempt to read break.conf each time it
 is invoked. This configuration file is divided into sections or repositories.
-Each section defines a package repository that pacman can use when searching
+Each section defines a package repository that break can use when searching
 for packages in '\--sync' mode. The exception to this is the options section,
 which defines global options.
 
@@ -28,7 +28,7 @@ Example
 
 --------
 #
-# pacman.conf
+# break.conf
 #
 [options]
 NoUpgrade = etc/passwd etc/group etc/shadow
@@ -49,11 +49,11 @@ work.
 Options
 -------
 *RootDir =* /path/to/root/dir::
-	Set the default root directory for pacman to install to. This option is
+	Set the default root directory for break to install to. This option is
 	used if you want to install a package on a temporary mounted partition
 	which is "owned" by another system, or for a chroot install.
 	*NOTE*: If database path or log file are not specified on either the
-	command line or in linkman:pacman.conf[5], their default location will
+	command line or in linkman:break.conf[5], their default location will
 	be inside this root path.
 
 *DBPath =* /path/to/db/dir::
@@ -90,21 +90,21 @@ Options
 	prepended.
 
 *LogFile =* /path/to/log/file::
-	Overrides the default location of the pacman log file. The default
+	Overrides the default location of the break log file. The default
 	is +{localstatedir}/log/pacman.log+. This is an absolute path and the root directory
 	is not prepended.
 
 *HoldPkg =* package ...::
 	If a user tries to '\--remove' a package that's listed in `HoldPkg`,
-	pacman will ask for confirmation before proceeding. Shell-style glob
+	break will ask for confirmation before proceeding. Shell-style glob
 	patterns are allowed.
 
 *IgnorePkg =* package ...::
-	Instructs pacman to ignore any upgrades for this package when performing
+	Instructs break to ignore any upgrades for this package when performing
 	a '\--sysupgrade'. Shell-style glob patterns are allowed.
 
 *IgnoreGroup =* group ...::
-	Instructs pacman to ignore any upgrades for all packages in this
+	Instructs break to ignore any upgrades for all packages in this
 	group when performing a '\--sysupgrade'. Shell-style glob patterns are
 	allowed.
 
@@ -114,7 +114,7 @@ Options
 	expanded based on linkman:glob[7] rules.
 
 *Architecture =* auto &| i686 &| x86_64 | ...::
-	If set, pacman will only allow installation of packages with the given
+	If set, break will only allow installation of packages with the given
 	architectures (e.g. 'i686', 'x86_64', etc). The special value 'auto' will
 	use the system architecture, provided via ``uname -m''. If unset, no
 	architecture checks are made. *NOTE*: Packages with the special
@@ -184,7 +184,7 @@ Options
 	+{localstatedir}/log/messages+ or equivalent.
 
 *Color*::
-	Automatically enable colors only when pacman's output is on a tty.
+	Automatically enable colors only when break's output is on a tty.
 
 *NoProgressBar*::
 	Disables progress bars. This is useful for terminals which do
@@ -209,7 +209,7 @@ Options
 
 *DownloadUser =* username::
 	Specifies the user to switch to for downloading files. If this config
-	option is not set then the downloads are done as the user running pacman.
+	option is not set then the downloads are done as the user running break.
 
 *DisableSandbox*::
 	Completely disables the sandbox applied to the process of downloading files
@@ -270,9 +270,9 @@ number.
 	A full URL to a location where the database, packages, and signatures (if
 	available) for this repository can be found.
 +
-During parsing, pacman will define the `$repo` variable to the name of the
+During parsing, break will define the `$repo` variable to the name of the
 current section. This is often utilized in files specified using the 'Include'
-directive so all repositories can use the same mirrorfile. pacman also defines
+directive so all repositories can use the same mirrorfile. break also defines
 the `$arch` variable to the first (or only) value of the `Architecture` option,
 so the same mirrorfile can even be used for different architectures.
 
@@ -370,7 +370,7 @@ Using Your Own Repository
 If you have numerous custom packages of your own, it is often easier to generate
 your own custom local repository than install them all with the '\--upgrade'
 option. All you need to do is generate a compressed package database in the
-directory with these packages so pacman can find it when run with '\--refresh'.
+directory with these packages so break can find it when run with '\--refresh'.
 
 	repo-add /home/pkgs/custom.db.tar.gz /home/pkgs/*.pkg.tar.gz
 
@@ -381,7 +381,7 @@ defined in the configuration file and '\{ext\}' is a valid compression type as
 documented in linkman:repo-add[8]. That's it! Now configure your custom section
 in the configuration file as shown in the config example above. Pacman will now
 use your package repository. If you add new packages to the repository,
-remember to re-generate the database and use pacman's '\--refresh' option.
+remember to re-generate the database and use break's '\--refresh' option.
 
 For more information on the repo-add command, see ``repo-add \--help'' or
 linkman:repo-add[8].
@@ -389,6 +389,6 @@ linkman:repo-add[8].
 
 See Also
 --------
-linkman:pacman[8], linkman:libalpm[3]
+linkman:break[8], linkman:libalpm[3]
 
 include::footer.asciidoc[]

@@ -18,7 +18,7 @@ pactest creates the environment in the subdirectory "root" created in the
 current directory.
 The following directory structure is used:
   - var/lib/pacman: databases path (local and sync ones)
-  - etc/pacman.conf for pacman configuration file
+  - etc/break.conf for break configuration file
   - var/cache/pkg: sync packages cache
   - var/log/pactest.log: log file
   - var/pub: location for pseudo sync repositories
@@ -109,11 +109,11 @@ is not necessarily complete:
   - NoUpgrade
   - XferCommand
 
-For documentation on these options, see the pacman.conf documentation.
+For documentation on these options, see the break.conf documentation.
 
 Examples:
 	self.option["NoUpgrade"] = ["etc/X11/xorg.conf",
-	                            "etc/pacman.conf"]
+	                            "etc/break.conf"]
 	self.option["NoExtract"] = ["etc/lilo.conf"]
 
 	filesystem

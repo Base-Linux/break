@@ -246,12 +246,18 @@ static void usage(int op, const char * const myname)
 static void version(void)
 {
 	printf("\n");
-	printf(" .--.                  Pacman v%s - libalpm v%s\n", PACKAGE_VERSION, alpm_version());
-	printf("/ _.-' .-.  .-.  .-.   Copyright (C) 2006-2025 Pacman Development Team\n");
-	printf("\\  '-. '-'  '-'  '-'   Copyright (C) 2002-2006 Judd Vinet\n");
-	printf(" '--'\n");
-	printf(_("                       This program may be freely redistributed under\n"
-	         "                       the terms of the GNU General Public License.\n"));
+	printf(" ____  _____  ______          _  _______  __  __\n");
+	printf("|  _ \\|  __ \\|  ____|   /\\   | |/ /  __ \\|  \\/  |\n");
+	printf("| |_) | |__) | |__     /  \\  | ' /| |__) | \\  / |\n");
+	printf("|  _ <|  _  /|  __|   / /\\ \\ |  < |  ___/| |\\/| |\n");
+	printf("| |_) | | \\ \\| |____ / ____ \\| . \\| |    | |  | |\n");
+	printf("|____/|_|  \\_\\______/_/    \\_\\_|\\_\\_|    |_|  |_|\n");
+	printf("\n");
+	printf(" Break v%s - libalpm v%s\n", PACKAGE_VERSION, alpm_version());
+	printf(" Copyright (C) 2006-2025 Pacman Development Team\n");
+	printf(" Copyright (C) 2002-2006 Judd Vinet\n");
+	printf(_(" This program may be freely redistributed under\n"
+	         " the terms of the GNU General Public License.\n"));
 	printf("\n");
 }
 
@@ -280,7 +286,7 @@ static void setuseragent(void)
 	int len;
 
 	uname(&un);
-	len = snprintf(agent, 100, "pacman/%s (%s %s) libalpm/%s",
+	len = snprintf(agent, 100, "break/%s (%s %s) libalpm/%s",
 			PACKAGE_VERSION, un.sysname, un.machine, alpm_version());
 	if(len >= 100) {
 		pm_printf(ALPM_LOG_WARNING, _("HTTP_USER_AGENT truncated\n"));
@@ -1278,7 +1284,7 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	pm_printf(ALPM_LOG_DEBUG, "pacman v%s - libalpm v%s\n", PACKAGE_VERSION, alpm_version());
+	pm_printf(ALPM_LOG_DEBUG, "break v%s - libalpm v%s\n", PACKAGE_VERSION, alpm_version());
 
 	/* parse the config file */
 	ret = parseconfig(config->configfile);

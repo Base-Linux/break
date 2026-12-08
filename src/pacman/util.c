@@ -35,6 +35,7 @@
 #include <wchar.h>
 #include <wctype.h>
 #include <ctype.h>
+#include <math.h>
 #ifdef HAVE_TERMIOS_H
 #include <termios.h> /* tcflush */
 #endif
@@ -252,6 +253,41 @@ unsigned short getcols(void)
 
 	cached_columns = c;
 	return c;
+}
+
+unsigned short getrows(void)
+{
+	const char *e;
+	int r = -1;
+
+	e = getenv("LINES");
+	if(e && *e) {
+		char *p = NULL;
+		r = strtol(e, &p, 10);
+		if(*p != '\0') {
+			r = -1;
+		}
+	}
+
+	if(r < 0) {
+#if defined(TIOCGSIZE)
+		struct ttysize win;
+		if(isatty(STDOUT_FILENO) && ioctl(STDOUT_FILENO, TIOCGSIZE, &win) == 0) {
+			r = win.ts_lines;
+		}
+#elif defined(TIOCGWINSZ)
+		struct winsize win;
+		if(isatty(STDOUT_FILENO) && ioctl(STDOUT_FILENO, TIOCGWINSZ, &win) == 0) {
+			r = win.ws_row;
+		}
+#endif
+	}
+
+	if(r <= 0) {
+		r = 24;
+	}
+
+	return r;
 }
 
 /* does the same thing as 'rm -rf' */
@@ -947,6 +983,190 @@ static alpm_list_t *create_verbose_row(pm_target_t *target)
 	return ret;
 }
 
+#define GRID_OCCUPIED ((const char *)1)
+#define PACKAGE_CIRCLE_MAX 10
+
+/* Draw a small set of package names around an ellipse, with BREAK UP in the
+ * middle. This is intentionally only used for short lists: when there are too
+ * many packages, or the terminal is too small, the caller falls back to the
+ * regular list display. */
+static bool display_package_circle(const char *title, alpm_list_t *targets,
+		unsigned short cols)
+{
+	size_t n = alpm_list_count(targets);
+	unsigned short rows;
+	size_t maxw = 0;
+	alpm_list_t *i;
+	int cx, rx, ry, max_ry, height, width, y, x;
+	size_t idx;
+	const char **grid;
+	char *center_label = NULL, *dot = NULL;
+
+	if(n < 4 || n > PACKAGE_CIRCLE_MAX || cols < 60) {
+		return false;
+	}
+
+	/* Keep machine-readable output stable: the circle is a terminal-only
+	 * presentation. */
+	if(!isatty(STDOUT_FILENO)) {
+		return false;
+	}
+
+	rows = getrows();
+	if(rows < 18) {
+		return false;
+	}
+
+	/* The circle shows plain package names; versions are intentionally left
+	 * out so more names fit on the ring. */
+	for(i = targets; i; i = alpm_list_next(i)) {
+		pm_target_t *target = i->data;
+		const char *name = target->install
+			? alpm_pkg_get_name(target->install)
+			: alpm_pkg_get_name(target->remove);
+		size_t w = string_length(name);
+		if(w > maxw) {
+			maxw = w;
+		}
+	}
+
+	if(maxw == 0 || maxw > 20) {
+		return false;
+	}
+
+	cx = cols / 2;
+	rx = (int)cols / 2 - (int)maxw / 2 - 3;
+	if(rx > 32) {
+		rx = 32;
+	}
+	ry = rx / 2;
+
+	/* Keep the whole drawing on screen. The title and a blank line are
+	 * printed above the circle. */
+	max_ry = ((int)rows - 5) / 2;
+	if(ry > max_ry) {
+		ry = max_ry;
+		rx = ry * 2;
+	}
+	if(rx < 14 || ry < 5) {
+		return false;
+	}
+
+	height = 2 * ry + 1;
+	width = cols;
+	grid = calloc((size_t)height * (size_t)width, sizeof(*grid));
+	if(!grid) {
+		return false;
+	}
+
+	/* Place each package name at its point on the ellipse. */
+	for(i = targets, idx = 0; i; i = alpm_list_next(i), idx++) {
+		pm_target_t *target = i->data;
+		const char *name = target->install
+			? alpm_pkg_get_name(target->install)
+			: alpm_pkg_get_name(target->remove);
+		double angle = -M_PI_2 + (2.0 * M_PI * (double)idx) / (double)n;
+		int w = (int)string_length(name);
+		int start, j;
+
+		x = cx + (int)lround((double)rx * cos(angle));
+		y = ry + (int)lround((double)ry * sin(angle));
+		start = x - w / 2;
+		if(start < 0) {
+			start = 0;
+		}
+		if(start + w > width) {
+			start = width - w;
+		}
+		if(start < 0 || start + w > width) {
+			free(grid);
+			return false;
+		}
+
+		/* Do not draw over a name that has already been placed. */
+		for(j = 0; j < w; j++) {
+			if(grid[(size_t)y * width + start + j] != NULL) {
+				free(grid);
+				return false;
+			}
+		}
+
+		grid[(size_t)y * width + start] = name;
+		for(j = 1; j < w; j++) {
+			grid[(size_t)y * width + start + j] = GRID_OCCUPIED;
+		}
+	}
+
+	/* BREAK UP goes exactly in the middle of the ring. */
+	if(pm_asprintf(&center_label, "%sBREAK UP%s",
+			config->colstr.title, config->colstr.nocolor) == -1) {
+		free(grid);
+		return false;
+	}
+	{
+		int cw = (int)string_length(center_label);
+		int cstart = cx - cw / 2;
+		int j;
+		if(cstart < 0 || cstart + cw > width) {
+			free(center_label);
+			free(grid);
+			return false;
+		}
+		for(j = 0; j < cw; j++) {
+			if(grid[(size_t)ry * width + cstart + j] != NULL) {
+				free(center_label);
+				free(grid);
+				return false;
+			}
+		}
+		grid[(size_t)ry * width + cstart] = center_label;
+		for(j = 1; j < cw; j++) {
+			grid[(size_t)ry * width + cstart + j] = GRID_OCCUPIED;
+		}
+	}
+
+	/* A faint dotted ellipse makes the circular arrangement readable even
+	 * when the package names leave gaps. */
+	if(pm_asprintf(&dot, "%s.%s", config->colstr.faint, config->colstr.nocolor) == -1) {
+		free(center_label);
+		free(grid);
+		return false;
+	}
+	for(y = 0; y <= 2 * ry; y++) {
+		double dy = (double)(y - ry) / (double)ry;
+		int dx = (int)lround((double)rx * sqrt(1.0 - dy * dy));
+		int xs[2] = {cx - dx, cx + dx};
+		int k;
+		for(k = 0; k < 2; k++) {
+			if(xs[k] >= 0 && xs[k] < width &&
+					grid[(size_t)y * width + xs[k]] == NULL) {
+				grid[(size_t)y * width + xs[k]] = dot;
+			}
+		}
+	}
+
+	printf("%s%s%s\n\n", config->colstr.title, title, config->colstr.nocolor);
+	for(y = 0; y < height; y++) {
+		for(x = 0; x < width; x++) {
+			const char *cell = grid[(size_t)y * width + x];
+			if(cell == GRID_OCCUPIED) {
+				continue;
+			}
+			if(cell == NULL) {
+				putchar(' ');
+			} else {
+				fputs(cell, stdout);
+			}
+		}
+		putchar('\n');
+	}
+
+	free(dot);
+	free(center_label);
+	free(grid);
+	return true;
+}
+
 /* prepare a list of pkgs to display */
 static void _display_targets(alpm_list_t *targets, int verbose)
 {
@@ -1005,7 +1225,7 @@ static void _display_targets(alpm_list_t *targets, int verbose)
 			/* fallback to list display if table wouldn't fit */
 			list_display(str, names, cols);
 		}
-	} else {
+	} else if(!display_package_circle(str, targets, cols)) {
 		list_display(str, names, cols);
 	}
 	printf("\n");

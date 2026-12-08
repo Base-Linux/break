@@ -1,3 +1,9 @@
 *~
 *.o
 pacman-*.tar.gz
+
+# Break packaging outputs
+/.break-build/
+/break-static
+/*.pkg.tar*
+/*.src.tar*

@@ -10,7 +10,7 @@ manpages = [
   { 'name': 'pacman-db-upgrade.8' },
   { 'name': 'PKGBUILD.5', 'extra_depends' : [ 'PKGBUILD-example.txt' ] },
   { 'name': 'makepkg.conf.5' },
-  { 'name': 'pacman.conf.5' },
+  { 'name': 'break.conf.5' },
   { 'name': 'BUILDINFO.5' },
   { 'name': 'pacman-conf.8' },
 ]
@@ -107,6 +107,14 @@ run_target('html',
 meson.add_install_script(MESON_MAKE_SYMLINK,
                          'repo-add.8',
                          join_paths(MANDIR, 'man8/repo-remove.8'))
+
+meson.add_install_script(MESON_MAKE_SYMLINK,
+                         'pacman.8',
+                         join_paths(MANDIR, 'man8/break.8'))
+
+meson.add_install_script(MESON_MAKE_SYMLINK,
+                         'makepkg.8',
+                         join_paths(MANDIR, 'man8/breakc.8'))
 
 meson.add_install_script(MESON_MAKE_SYMLINK,
                          'alpm-hooks.5',

@@ -160,8 +160,8 @@ _pacman_file() {
   compopt -o filenames; _filedir 'pkg.tar*'
 }
 
-complete -F _pacman pacman
-complete -F _makepkg makepkg
+complete -F _pacman pacman break
+complete -F _makepkg makepkg breakc
 complete -F _pacman_key -o default pacman-key
 
 # ex:et ts=2 sw=2 ft=sh

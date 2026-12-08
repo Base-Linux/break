@@ -154,14 +154,17 @@ static void fill_progress(const int percent, const int proglen)
 {
 	/* 8 = 1 space + 1 [ + 1 ] + 5 for percent */
 	const int hashlen = proglen > 8 ? proglen - 8 : 0;
-	const int hash = percent * hashlen / 100;
+	static unsigned int hammer_frame = 0;
 	int i;
+
+	hammer_frame++;
 
 	if(hashlen > 0) {
 		fputs(" [", stdout);
-		for(i = hashlen; i > 0; --i) {
-			/* if special progress bar enabled */
-			if(config->chomp) {
+		if(config->chomp) {
+			const int hash = percent * hashlen / 100;
+			for(i = hashlen; i > 0; --i) {
+				/* if special progress bar enabled */
 				if(i > hashlen - hash) {
 					putchar('-');
 				} else if(i == hashlen - hash) {
@@ -175,11 +178,58 @@ static void fill_progress(const int percent, const int proglen)
 				} else {
 					fputs("\033[0;37m \033[m", stdout);
 				}
-			} /* else regular progress bar */
-			else if(i > hashlen - hash) {
-				putchar('#');
-			} else {
-				putchar('-');
+			}
+		} else {
+			/* Break-style progress bar: a hammer walks along a wall of '='
+			 * links, leaving broken '#' pieces behind it. A short bar has no
+			 * room for the hammer, so it falls back to plain links. */
+			const int hammerw = hashlen >= 10 ? 4 : (hashlen >= 6 ? 3 : 0);
+			const int cells = hashlen - hammerw;
+			int broken = cells > 0 ? (percent * cells) / 100 : 0;
+			int unbroken;
+
+			if(broken > cells) {
+				broken = cells;
+			}
+			unbroken = cells - broken;
+
+			for(i = 0; i < broken; i++) {
+				/* The link directly behind the hammer flashes as it breaks. */
+				if(i == broken - 1 && hammer_frame % 2 == 0) {
+					fputs(config->colstr.err, stdout);
+					putchar('*');
+				} else {
+					fputs(config->colstr.title, stdout);
+					putchar('#');
+				}
+				fputs(config->colstr.nocolor, stdout);
+			}
+
+			if(hammerw >= 3) {
+				fputs(config->colstr.warn, stdout);
+				fputs("_|_", stdout);
+				fputs(config->colstr.nocolor, stdout);
+				if(hammerw == 4) {
+					if(hammer_frame % 2) {
+						fputs(config->colstr.err, stdout);
+						putchar('*');
+						fputs(config->colstr.nocolor, stdout);
+					} else {
+						putchar(' ');
+					}
+				}
+			}
+
+			for(i = 0; i < unbroken; i++) {
+				if(i == 0 && broken > 0 && percent < 100) {
+					/* The next link is already cracked. */
+					fputs(config->colstr.err, stdout);
+					putchar('x');
+				} else {
+					fputs(config->colstr.faint, stdout);
+					putchar('=');
+				}
+				fputs(config->colstr.nocolor, stdout);
 			}
 		}
 		putchar(']');

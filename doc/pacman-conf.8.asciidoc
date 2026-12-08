@@ -3,7 +3,7 @@ pacman-conf(8)
 
 Name
 ----
-pacman-conf - query pacman's configuration file
+pacman-conf - query break's configuration file
 
 
 Synopsis
@@ -15,11 +15,11 @@ Synopsis
 
 Description
 -----------
-'pacman-conf' is a utility for parsing the 'pacman' configuration file
+'pacman-conf' is a utility for parsing the 'break' configuration file
 and returning script-friendly output. It is designed to properly handle
 non-trivial configuration features such as variable interpolation and
 the use of the Include directive, and guarantees that it will return the
-same configuration values which 'pacman' itself would use.
+same configuration values which 'break' itself would use.
 
 'pacman-conf' will output the fully-resolved contents of the
 configuration file by default, or, if provided with the name of a
@@ -62,6 +62,6 @@ pacman-conf HoldPkg::
 
 See Also
 --------
-linkman:pacman.conf[5]
+linkman:break.conf[5]
 
 include::footer.asciidoc[]

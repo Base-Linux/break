@@ -1,0 +1,42 @@
+#!/bin/sh
+#
+#   pacman - backwards compatibility wrapper for break
+#
+#   This program is free software; you can redistribute it and/or modify
+#   it under the terms of the GNU General Public License as published by
+#   the Free Software Foundation; either version 2 of the License, or
+#   (at your option) any later version.
+#
+#   This wrapper keeps tools and scripts that still call "pacman" working.
+#   Every argument is passed through unchanged, so "-S", "-Qi" and all other
+#   operations behave exactly like the real break binary.
+#
+
+# Resolve the directory containing this wrapper. When the wrapper is found
+# through PATH, $0 may not contain a slash, so ask the shell to resolve it.
+self=$0
+case $self in
+	*/*) ;;
+	*) self=$(command -v "$self" 2>/dev/null) || self=$0 ;;
+esac
+progdir=$(CDPATH= cd -- "$(dirname -- "$self")" 2>/dev/null && pwd)
+
+# Prefer the break binary installed next to this wrapper. This also works when
+# the caller has a restricted PATH or invokes the wrapper by an absolute path.
+# The parent directory fallback covers an in-tree build layout.
+if [ -n "$progdir" ] && [ -x "$progdir/break" ]; then
+	exec "$progdir/break" "$@"
+fi
+
+# In a Meson build tree the wrapper lives in build/scripts while the binary is
+# one directory up. Only use that layout for an actual "scripts" directory.
+case $progdir in
+	*/scripts)
+		if [ -x "$progdir/../break" ]; then
+			exec "$progdir/../break" "$@"
+		fi
+		;;
+esac
+
+# Fall back to PATH for unusual layouts (e.g. development builds).
+exec break "$@"

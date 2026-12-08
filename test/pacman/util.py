@@ -33,7 +33,7 @@ PM_EXT_PKG  = ".pkg.tar.gz"
 PM_HOOKDIR  = "etc/pacman.d/hooks"
 
 # Pacman
-PACCONF     = "etc/pacman.conf"
+PACCONF     = "etc/break.conf"
 
 # Pactest
 TMPDIR      = "tmp"

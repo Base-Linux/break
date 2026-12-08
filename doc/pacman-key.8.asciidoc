@@ -109,12 +109,12 @@ attempt to verify a file with an embedded signature.
 Options
 -------
 *\--config* <file>::
-	Use an alternate configuration file instead of the +{sysconfdir}/pacman.conf+
+	Use an alternate configuration file instead of the +{sysconfdir}/break.conf+
 	default.
 
 *\--gpgdir* <dir>::
 	Set an alternate home directory for GnuPG. If unspecified, the value is
-	read from +{sysconfdir}/pacman.conf+.
+	read from +{sysconfdir}/break.conf+.
 
 *\--keyserver* <keyserver>::
 	Use the specified keyserver if the operation requires one. This will take
@@ -146,6 +146,6 @@ takes priority over it's trusted state in any other keyring.
 
 See Also
 --------
-linkman:pacman[8], linkman:pacman.conf[5]
+linkman:pacman[8], linkman:break.conf[5]
 
 include::footer.asciidoc[]
